@@ -46,29 +46,50 @@ python -m uvicorn cdes.main:app --reload --port 5000
 └── _prd_extracted.txt         # PRD 提取文本，本地材料，忽略
 ```
 
-## Agent 主流程
+## Agent 三模块流程
+
+CDES-Agent 不是单一线性 Agent，而是由三个可独立调用、可通过业务 ID 串联的模块组成。
 
 ```mermaid
 flowchart TD
-    A[教师上传材料/输入课程信息] --> B[Upload Parser 解析 docx/pdf/txt]
-    B --> C[Hybrid Retriever 检索知识库与案例]
-    C --> D[LangGraph: draft_lesson]
-    D --> E[LLM 输出 html + structured modules]
-    E --> F[LangGraph: self_audit]
-    F --> G{审核通过?}
-    G -->|否| H[revise: 结合失败维度与证据修订]
-    H --> F
-    G -->|是| I[finalize: 生成最终教案]
-    I --> J[LessonService 水合模块理由/证据/风险]
-    J --> K[返回前端: lessonId + modules + auditCycles]
-    K --> L[教师苏格拉底式追问]
-    L --> M[绑定 lessonId/diagnosisId/reviewTicketId]
-    M --> N[人工复核与后续迭代]
+    U[教师/前端工作台] --> G0[教案生成模块]
+    U --> E0[教案评估模块]
+    U --> S0[苏格拉底引导模块]
 
-    style D fill:#bbdefb,color:#0d47a1
-    style E fill:#c8e6c9,color:#1a5e20
-    style F fill:#fff3e0,color:#e65100
-    style M fill:#f3e5f5,color:#7b1fa2
+    subgraph G[模块一：教案生成]
+        G0 --> G1[课程信息/教学大纲/上传材料]
+        G1 --> G2[Hybrid Retriever 检索案例与知识库]
+        G2 --> G3[LangGraph draft_lesson]
+        G3 --> G4[LLM 输出 html + structured modules]
+        G4 --> G5[self_audit / revise 自审循环]
+        G5 --> G6[LessonService 水合证据/理由/风险]
+        G6 --> G7[返回 lessonId + modules + auditCycles]
+    end
+
+    subgraph E[模块二：教案评估]
+        E0 --> E1[教案文本/lessonId]
+        E1 --> E2[检索六维评价标准与案例]
+        E2 --> E3[LLM 六维诊断]
+        E3 --> E4[输出 evidenceRefs / suggestions / benchmarkCase / riskTips]
+        E4 --> E5[返回 diagnosisId + dimensions]
+    end
+
+    subgraph S[模块三：苏格拉底引导]
+        S0 --> S1[教师问题 + context]
+        S1 --> S2[可绑定 lessonId / diagnosisId / reviewTicketId]
+        S2 --> S3[生成追问、反思提示与案例引用]
+        S3 --> S4[返回 sessionId + reply + boundIds]
+    end
+
+    G7 -.可作为输入.-> E1
+    G7 -.绑定上下文.-> S2
+    E5 -.绑定上下文.-> S2
+    S4 -.促进修订.-> G1
+
+    style G0 fill:#bbdefb,color:#0d47a1
+    style E0 fill:#c8e6c9,color:#1a5e20
+    style S0 fill:#fff3e0,color:#e65100
+    style S2 fill:#f3e5f5,color:#7b1fa2
 ```
 
 ## 核心接口

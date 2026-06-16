@@ -157,34 +157,53 @@ ruff check src tests && mypy src && pytest --cov-fail-under=85
 - 数据库：从内存 dict 迁到 SQLite 持久化（`backend/app.db`）。
 - LLM：从 hardcoded mock 升级为可插拔 Provider 协议 + LangGraph 显式状态机。
 
-## Agent 工作流
+## Agent 三模块工作流
+
+CDES-Agent 后端包含三个相对独立的 Agent 能力模块。它们可以单独调用，也可以通过 `lessonId`、`diagnosisId`、`reviewTicketId` 形成产品闭环。
 
 ```mermaid
 flowchart TD
-    A[课程信息/上传材料] --> B[Parser 解析文本]
-    B --> C[HybridRetriever]
-    C --> C1[六维知识库检索]
-    C --> C2[跨学科矩阵检索]
-    C1 --> D[draft_lesson]
-    C2 --> D
-    D --> E[LLM DraftLLMResult]
-    E --> E1[html]
-    E --> E2[structured modules]
-    E1 --> F[self_audit]
-    E2 --> F
-    F --> G{failed_dims 为空?}
-    G -->|否| H[revise]
-    H --> E
-    G -->|是| I[finalize]
-    I --> J[LessonService]
-    J --> K[lessonId + modules + moduleRationales]
-    K --> L[ChatService 绑定业务 ID]
-    L --> M[人工复核/继续迭代]
+    Client[前端/教师工作台] --> LessonAPI[/教案生成 API/]
+    Client --> DiagnosisAPI[/教案评估 API/]
+    Client --> ChatAPI[/苏格拉底引导 API/]
 
-    style C fill:#bbdefb,color:#0d47a1
-    style E fill:#c8e6c9,color:#1a5e20
-    style F fill:#fff3e0,color:#e65100
-    style L fill:#f3e5f5,color:#7b1fa2
+    subgraph Lesson[模块一：教案生成]
+        LessonAPI --> L1[GenerateLessonReq]
+        L1 --> L2[HybridRetriever 检索知识库/获奖案例]
+        L2 --> L3[LangGraph draft_lesson]
+        L3 --> L4[LLM DraftLLMResult]
+        L4 --> L5[html + structured modules]
+        L5 --> L6[self_audit / revise 循环]
+        L6 --> L7[LessonService 水合 evidence/rationale/risk]
+        L7 --> L8[GenerateLessonResp: lessonId + modules + auditCycles]
+    end
+
+    subgraph Diagnosis[模块二：教案评估]
+        DiagnosisAPI --> D1[SixDimReq: docContent/diagnosisId]
+        D1 --> D2[Retriever 获取六维标准/案例证据]
+        D2 --> D3[LLM SixDimResp]
+        D3 --> D4[dimensions + evidenceRefs + suggestions]
+        D4 --> D5[DiagnosisRepository 持久化]
+        D5 --> D6[返回 diagnosisId]
+    end
+
+    subgraph Chat[模块三：苏格拉底引导]
+        ChatAPI --> C1[SocraticReq: message/context]
+        C1 --> C2[绑定 lessonId/diagnosisId/reviewTicketId]
+        C2 --> C3[模板/检索辅助生成追问]
+        C3 --> C4[ChatMessageRepository 记录会话]
+        C4 --> C5[SocraticResp: sessionId + reply + boundIds]
+    end
+
+    L8 -.教案文本可评估.-> D1
+    L8 -.lessonId 作为对话上下文.-> C2
+    D6 -.diagnosisId 作为对话上下文.-> C2
+    C5 -.追问结果促进修订.-> L1
+
+    style LessonAPI fill:#bbdefb,color:#0d47a1
+    style DiagnosisAPI fill:#c8e6c9,color:#1a5e20
+    style ChatAPI fill:#fff3e0,color:#e65100
+    style C2 fill:#f3e5f5,color:#7b1fa2
 ```
 
 关键设计：
