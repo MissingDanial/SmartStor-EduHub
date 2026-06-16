@@ -8,7 +8,6 @@
 - `index.html`：前端 SPA，调用后端兼容接口。
 - `backend/`：正式后端，包含 API、数据库、RAG、LangGraph、LLM Provider、测试与脚本。
 - `app.py`：旧 Flask 单文件版本，已 deprecated，仅作 legacy 参考。
-- `课程设计专家系统智能体...docx`：产品需求文档，属于本地需求材料，不建议上传公开仓库。
 
 ## 快速开始
 
@@ -85,17 +84,8 @@ flowchart TD
 | 文件上传解析 | `/api/upload/parse` | `/api/v1/upload/parse` |
 | 教案导出 | `/api/export/lesson` | `/api/v1/export/lesson` |
 
-## GitHub 上传建议
-
-建议提交：源码、测试、README、`.env.example`、CI、必要的知识库 JSON。
-
-不要提交：`.env`、API key、SQLite 数据库、向量库、模型缓存、上传文件、测试缓存、benchmark 临时报告、PRD 原始文档和提取文本。
 
 ## 更多文档
 
 - 后端开发/运行/测试/部署：[backend/README.md](backend/README.md)
 - 接口契约：启动服务后访问 `/docs`
-
-## License
-
-内部项目。
