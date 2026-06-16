@@ -1,0 +1,1321 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CDES-Agent · 课程设计专家系统</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --bg:      oklch(98% 0.004 95);
+      --surface: oklch(100% 0 0);
+      --fg:      oklch(20% 0.018 70);
+      --muted:   oklch(48% 0.012 70);
+      --border:  oklch(90% 0.006 95);
+      --accent:  oklch(52% 0.10 28);
+
+      --accent-soft: color-mix(in oklch, var(--accent) 14%, transparent);
+      --fg-soft:     color-mix(in oklch, var(--fg) 6%, transparent);
+      --accent-soft-bg: color-mix(in oklch, var(--accent) 8%, var(--surface));
+
+      --font-display: 'Iowan Old Style', 'Charter', Georgia, 'Times New Roman', serif;
+      --font-body:    -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono:    ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+      --fs-h1: clamp(32px, 3.5vw, 44px);
+      --fs-h2: clamp(22px, 2.5vw, 32px);
+      --fs-h3: 18px;
+      --fs-lead: 16px;
+      --fs-body: 15px;
+      --fs-meta: 12px;
+
+      --gap-xs: 8px;
+      --gap-sm: 12px;
+      --gap-md: 20px;
+      --gap-lg: 32px;
+      --gap-xl: 48px;
+      --gap-2xl: 72px;
+
+      --radius: 10px;
+      --radius-lg: 14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: var(--fs-body);
+      line-height: 1.6;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
+    p { text-wrap: pretty; margin: 0; }
+    h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--border); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 999px; opacity: 0.4; }
+
+    .container { max-width: 1120px; margin-inline: auto; padding-inline: 28px; }
+    .stack { display: flex; flex-direction: column; }
+    .stack > * + * { margin-top: var(--gap-md); }
+    .row { display: flex; align-items: center; gap: var(--gap-md); }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-md); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap-lg); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-lg); }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap-md); }
+    @media (max-width: 920px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .h1, h1 { font-family: var(--font-display); font-size: var(--fs-h1); line-height: 1.1; letter-spacing: -0.02em; }
+    .h2, h2 { font-family: var(--font-display); font-size: var(--fs-h2); line-height: 1.15; letter-spacing: -0.015em; }
+    .h3, h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing: -0.005em; }
+    .lead { font-size: var(--fs-lead); line-height: 1.6; color: var(--muted); max-width: 70ch; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .meta { font-family: var(--font-mono); font-size: var(--fs-meta); color: var(--muted); }
+    .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 920px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .sidebar.mobile-open { display: block; position: fixed; inset: 0; z-index: 50; background: var(--bg); }
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      background: var(--accent);
+      border-radius: var(--radius);
+      display: grid;
+      place-items: center;
+      color: var(--surface);
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nav {
+      padding: 16px 12px;
+      flex: 1;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 12px;
+      border-radius: var(--radius);
+      color: var(--fg);
+      transition: background 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+    .nav-item i { width: 18px; text-align: center; color: var(--muted); transition: color 0.15s ease; }
+    .nav-item:hover { background: var(--fg-soft); }
+    .nav-item.active {
+      background: var(--accent-soft-bg);
+      color: var(--accent);
+    }
+    .nav-item.active i { color: var(--accent); }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--fg-soft);
+      border-radius: 999px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: oklch(62% 0.18 142);
+      border-radius: 50%;
+    }
+
+    .main {
+      overflow-y: auto;
+      height: 100vh;
+      padding: 32px;
+    }
+    @media (max-width: 920px) {
+      .main { padding: 20px 16px; }
+    }
+
+    .page-content { display: none; }
+    .page-content.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.005em;
+      transition: transform 0.05s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--surface);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: color-mix(in oklch, var(--accent) 86%, black); }
+    .btn-primary:disabled {
+      background: color-mix(in oklch, var(--accent) 40%, var(--border));
+      border-color: transparent;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--fg);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--fg); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--fg);
+      border-color: transparent;
+      padding-inline: 8px;
+    }
+    .btn-ghost:hover { color: var(--accent); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .input, .textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--fg);
+      font: inherit;
+      font-size: 14px;
+      transition: border-color 0.15s ease, outline 0.15s ease;
+    }
+    .input:focus, .textarea:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
+
+    .file-upload {
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      background: color-mix(in oklch, var(--surface) 92%, var(--bg));
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .file-upload:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft-bg);
+    }
+    .file-upload i {
+      font-size: 24px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .file-upload .file-name {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .file-upload .upload-btn {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--accent);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .pill-green {
+      background: color-mix(in oklch, oklch(62% 0.18 142) 12%, transparent);
+      color: oklch(58% 0.18 142);
+    }
+    .pill-amber {
+      background: color-mix(in oklch, oklch(68% 0.16 62) 12%, transparent);
+      color: oklch(58% 0.16 62);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .audit-log {
+      background: color-mix(in oklch, var(--fg) 2%, var(--surface));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .audit-log-entry { padding: 4px 0; }
+    .audit-log-entry + .audit-log-entry { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
+
+    .result-section {
+      border-left: 3px solid var(--accent);
+      padding-left: 16px;
+      margin: 16px 0;
+    }
+    .result-section h4 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+    .result-section p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .result-citation {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft-bg);
+      padding: 6px 10px;
+      border-radius: var(--radius);
+      display: inline-block;
+    }
+
+    .diagnosis-card {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .diagnosis-card:last-child { border-bottom: none; }
+    .diagnosis-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .diagnosis-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .diagnosis-level {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+    }
+    .diagnosis-reason {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 180px);
+      min-height: 480px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .chat-message {
+      display: flex;
+      gap: 12px;
+    }
+    .chat-message.user { justify-content: flex-end; }
+    .chat-bubble {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .chat-message.assistant .chat-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .chat-message.user .chat-bubble {
+      background: var(--accent);
+      color: var(--surface);
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .chat-input-row .input { flex: 1; }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 0;
+    }
+    .slider-label { flex: 1; font-size: 14px; }
+    .slider-row input[type="range"] { width: 160px; }
+    .slider-value {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+      width: 48px;
+      text-align: right;
+    }
+
+    .api-panel {
+      position: fixed;
+      bottom: 20px;
+      right: 24px;
+      width: 360px;
+      background: color-mix(in oklch, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      z-index: 40;
+    }
+    @media (max-width: 920px) {
+      .api-panel { width: calc(100% - 32px); right: 16px; left: 16px; }
+    }
+    .api-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .api-panel-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .api-panel-toggle {
+      background: none;
+      border: none;
+      padding: 4px;
+      color: var(--muted);
+    }
+    .api-panel-content {
+      margin-top: 12px;
+      display: grid;
+      gap: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .api-panel-content.collapsed { display: none; }
+    .api-item {
+      border-left: 2px solid var(--border);
+      padding-left: 12px;
+    }
+    .api-item.method-post { border-color: var(--accent); }
+    .api-method {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .api-path {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--fg);
+    }
+    .api-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .page-header { margin-bottom: 28px; }
+    .page-header h2 { margin-bottom: 8px; }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    .mobile-toggle {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 60;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+    }
+    @media (max-width: 920px) {
+      .mobile-toggle { display: block; }
+    }
+
+    /* ── 内联引用上标 + 弹窗（v2 特性）── */
+    .cite-mark {
+      display: inline-block; margin-left: 2px; padding: 0 4px;
+      font-family: var(--font-mono); font-size: 0.7em; line-height: 1.2;
+      vertical-align: super; color: var(--accent);
+      background: var(--accent-soft-bg); border-radius: 4px;
+      text-decoration: none; cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .cite-mark:hover { background: var(--accent-soft); }
+    .cite-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .cite-dialog {
+      width: min(540px, calc(100vw - 32px));
+      max-height: calc(100vh - 64px);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 0; background: var(--surface); color: var(--fg);
+      box-shadow: 0 24px 60px -20px color-mix(in oklch, var(--fg) 40%, transparent);
+    }
+    .cite-dialog::backdrop {
+      background: color-mix(in oklch, var(--fg) 50%, transparent);
+      backdrop-filter: blur(2px);
+    }
+    .cite-dialog-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 22px 12px; border-bottom: 1px solid var(--border);
+    }
+    .cite-dialog-id-block { display: flex; flex-direction: column; gap: 4px; }
+    .cite-dialog-id { font-family: var(--font-mono); font-size: 16px; font-weight: 600; }
+    .cite-dialog-close { padding: 6px 10px; }
+    .cite-dialog-meta {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 12px 22px; border-bottom: 1px solid var(--border);
+    }
+    .cite-dialog-content {
+      padding: 16px 22px; max-height: 50vh; overflow-y: auto;
+      line-height: 1.65; font-size: 14px; white-space: pre-wrap;
+    }
+    .cite-dialog-footer { padding: 10px 22px 16px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <button class="mobile-toggle" id="mobileToggle">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" data-od-id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark">
+            <i class="fas fa-brain"></i>
+          </div>
+          <div>
+            <div class="brand-name">CDES-Agent</div>
+            <div class="brand-sub">课程设计专家系统</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav" data-od-id="nav">
+        <div class="nav-item active" data-page="generate">
+          <i class="fas fa-file-alt"></i>
+          <span>从大纲生成教案</span>
+        </div>
+        <div class="nav-item" data-page="diagnose">
+          <i class="fas fa-stethoscope"></i>
+          <span>教案六维诊断</span>
+        </div>
+        <div class="nav-item" data-page="dialogue">
+          <i class="fas fa-comments"></i>
+          <span>苏格拉底引导对话</span>
+        </div>
+        <div class="nav-item" data-page="settings">
+          <i class="fas fa-sliders-h"></i>
+          <span>系统与迁移权重</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span class="meta">RAG++ 跨学科迁移</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" data-od-id="main">
+      <section id="page-generate" class="page-content active" data-od-id="page-generate">
+        <div class="container" style="max-width: 920px; padding: 0;">
+          <div class="page-header">
+            <p class="eyebrow">教案生成 · 智能设计</p>
+            <h2>从课程大纲或基本信息生成教案</h2>
+            <p class="lead">上传大纲或填写核心信息，AI 将生成结构化教案 + 设计理由 + 获奖案例支撑，并通过 Agent 审核循环</p>
+            <div style="margin-top: 16px;">
+              <span class="pill">RAG++ 跨学科迁移启用</span>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="grid-2">
+              <div>
+                <div class="field">
+                  <label>上传课程大纲</label>
+                  <div class="file-upload" id="uploadArea1">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <div class="file-name" id="genFileName">未选择文件</div>
+                    <input type="file" id="syllabusFile" class="hidden" accept=".pdf,.docx,.txt">
+                    <button class="upload-btn" id="uploadSyllabusBtn">选择文件</button>
+                  </div>
+                </div>
+              </div>
+              <div class="stack" style="gap: 12px;">
+                <div class="field">
+                  <label>课程名称</label>
+                  <input type="text" id="courseName" class="input" placeholder="例如：创新思维训练">
+                </div>
+                <div class="field">
+                  <label>学时</label>
+                  <input type="text" id="courseHours" class="input" placeholder="例如：32">
+                </div>
+                <div class="field">
+                  <label>教学目标与重点难点</label>
+                  <textarea id="courseDesc" class="textarea" placeholder="简述教学目标、学生对象、重点难点"></textarea>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+              <button id="generateLessonBtn" class="btn btn-primary">
+                <i class="fas fa-magic"></i>
+                <span id="generateLessonText">生成教案</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="generationProcess" class="card" style="display: none; margin-bottom: 24px;">
+            <div class="row-between" style="margin-bottom: 12px;">
+              <div class="row">
+                <i class="fas fa-rotate-right" style="color: var(--accent);"></i>
+                <span style="font-weight: 600;">Agent 审核循环</span>
+              </div>
+              <span class="pill" id="auditCycleBadge">第 1 轮</span>
+            </div>
+            <div class="audit-log" id="auditLog"></div>
+          </div>
+
+          <div id="lessonResult" class="card" style="display: none;">
+            <div class="row-between" style="margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+              <h3 style="font-family: var(--font-display);">生成教案</h3>
+              <span class="pill pill-green">最终版 · 审核通过</span>
+            </div>
+            <div id="lessonContent"></div>
+            <div id="kbAppendixCard" style="margin-top: 28px; display: none;">
+              <div class="row" style="margin-bottom: 12px;">
+                <i class="fas fa-bookmark" style="color: var(--accent);"></i>
+                <span style="font-weight: 600;">📚 知识库引用清单（结构化卡片）</span>
+                <span class="pill" id="kbAppendixCount">0 条</span>
+              </div>
+              <p style="color: var(--text-soft); font-size: 0.88em; margin: 0 0 12px 0;">以下为本次教案引用的所有知识库条目，按 6 维度 + 跨学科矩阵分组。前端展示的"附录"小节在教案 HTML 末尾也已嵌入。</p>
+              <div id="kbAppendixList"></div>
+            </div>
+            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;">
+              <button class="btn btn-ghost" id="exportLessonMock">
+                <i class="fas fa-download"></i>
+                导出教案
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-diagnose" class="page-content" data-od-id="page-diagnose">
+        <div class="container" style="max-width: 920px; padding: 0;">
+          <div class="page-header">
+            <p class="eyebrow">教案诊断 · 证据驱动</p>
+            <h2>已有教案六维科学性诊断</h2>
+            <p class="lead">上传完整教案，获取六大维度等级、依据引用及对标案例，支持人工复核</p>
+          </div>
+
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="grid-2" style="align-items: center;">
+              <div class="field">
+                <label>上传教案文件</label>
+                <div class="file-upload" id="uploadArea2">
+                  <i class="fas fa-file-upload"></i>
+                  <div class="file-name" id="diagFileName">未选择文件</div>
+                  <input type="file" id="diagnoseFile" class="hidden" accept=".pdf,.docx,.txt">
+                  <button class="upload-btn" id="uploadDiagnoseBtn">选择教案文件</button>
+                </div>
+              </div>
+              <div style="text-align: center;">
+                <button id="runDiagnoseBtn" class="btn btn-primary">
+                  <i class="fas fa-chart-line"></i>
+                  开始六维诊断
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="diagnoseResult" class="card" style="display: none; margin-bottom: 16px;"></div>
+
+          <div id="manualReviewPanel" class="card" style="display: none; background: color-mix(in oklch, oklch(68% 0.16 62) 6%, var(--surface)); border-color: color-mix(in oklch, oklch(68% 0.16 62) 20%, var(--border));">
+            <div class="row-between">
+              <div class="row">
+                <i class="fas fa-user-check" style="color: oklch(58% 0.16 62);"></i>
+                <span>对诊断结果有异议？可请求教学专家人工复核</span>
+              </div>
+              <button id="requestManualBtn" class="btn btn-secondary" style="border-color: color-mix(in oklch, oklch(68% 0.16 62) 30%, var(--border)); color: oklch(58% 0.16 62);">
+                请求人工复核
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-dialogue" class="page-content" data-od-id="page-dialogue">
+        <div class="container" style="max-width: 800px; padding: 0;">
+          <div class="page-header">
+            <p class="eyebrow">对话引导 · 启发思考</p>
+            <h2>苏格拉底式引导教练</h2>
+            <p class="lead">多提问，少直接给答案，暴露逻辑漏洞，引用获奖案例做参照</p>
+          </div>
+
+          <div class="card" style="padding: 0; overflow: hidden;">
+            <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--accent-soft-bg);">
+              <div class="row" style="gap: 10px;">
+                <i class="fas fa-comment-dots" style="color: var(--accent);"></i>
+                <span style="font-weight: 500;">教练已就绪</span>
+              </div>
+            </div>
+            <div class="chat-container" style="padding: 0 20px;">
+              <div class="chat-messages" id="chatMessages"></div>
+              <div class="chat-input-row" style="padding-bottom: 20px;">
+                <input type="text" id="chatInput" class="input" placeholder="例如：我的课程创新点如何与 BOPPPS 模型结合？">
+                <button id="sendChatBtn" class="btn btn-primary">
+                  <i class="fas fa-paper-plane"></i>
+                  发送
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-settings" class="page-content" data-od-id="page-settings">
+        <div class="container" style="max-width: 720px; padding: 0;">
+          <div class="page-header">
+            <p class="eyebrow">系统配置 · 自定义权重</p>
+            <h2>系统与迁移权重设置</h2>
+            <p class="lead">调整跨学科迁移相似度矩阵权重，配置 RAG++ 高级检索开关</p>
+          </div>
+
+          <div class="card" style="margin-bottom: 24px;">
+            <h3 style="font-family: var(--font-display); margin-bottom: 16px;">跨学科迁移相似度矩阵</h3>
+            <div class="stack" style="gap: 4px;">
+              <div class="slider-row">
+                <span class="slider-label">历史 → 政治学</span>
+                <input type="range" id="weightHistory" min="0" max="1" step="0.05" value="0.90">
+                <span class="slider-value num" id="valHistory">0.90</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">物理 → 工程</span>
+                <input type="range" id="weightPhysics" min="0" max="1" step="0.05" value="0.85">
+                <span class="slider-value num" id="valPhysics">0.85</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">化学 → 生物</span>
+                <input type="range" id="weightChem" min="0" max="1" step="0.05" value="0.70">
+                <span class="slider-value num" id="valChem">0.70</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">计算机 → 信管</span>
+                <input type="range" id="weightCS" min="0" max="1" step="0.05" value="0.80">
+                <span class="slider-value num" id="valCS">0.80</span>
+              </div>
+            </div>
+            <p class="meta" style="margin-top: 16px;">RAG++ 跨学科迁移检索时根据权重融合相近学科案例</p>
+
+            <hr class="divider">
+
+            <h3 style="font-family: var(--font-display); margin-bottom: 16px;">RAG++ 高级检索</h3>
+            <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+              <label class="row" style="gap: 8px; cursor: pointer;">
+                <input type="radio" name="ragMode" value="enhanced" checked>
+                <span>启用大模型修饰检索 + 跨学科迁移</span>
+              </label>
+              <label class="row" style="gap: 8px; cursor: pointer;">
+                <input type="radio" name="ragMode" value="basic">
+                <span>仅基础向量检索</span>
+              </label>
+            </div>
+
+            <hr class="divider">
+
+            <h3 style="font-family: var(--font-display); margin-bottom: 16px;">知识库健康度</h3>
+            <div class="grid-4">
+              <div class="tag"><i class="fas fa-check" style="color: oklch(58% 0.18 142); margin-right: 6px;"></i>教创赛案例库 <span class="num" style="margin-left: 6px;">342</span></div>
+              <div class="tag"><i class="fas fa-check" style="color: oklch(58% 0.18 142); margin-right: 6px;"></i>教学模型库 <span class="num" style="margin-left: 6px;">12</span></div>
+              <div class="tag"><i class="fas fa-check" style="color: oklch(58% 0.18 142); margin-right: 6px;"></i>教学方法库 <span class="num" style="margin-left: 6px;">308</span></div>
+              <div class="tag"><i class="fas fa-check" style="color: oklch(58% 0.18 142); margin-right: 6px;"></i>学情库 <span class="num" style="margin-left: 6px;">86</span></div>
+            </div>
+
+            <div style="margin-top: 24px; display: flex; justify-content: flex-start;">
+              <button id="saveSettingsMock" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                保存配置
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-family: var(--font-display); margin-bottom: 12px;">人工复核入口记录</h3>
+            <p style="font-size: 14px; color: var(--muted); margin-bottom: 12px;">教师可通过诊断报告下方请求人工复核，专家将介入审核 AI 无法确定的争议点。</p>
+            <div style="background: var(--fg-soft); padding: 10px 14px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12px; color: var(--muted);">
+              上次复核请求：无待处理 · 平均响应时间：4h
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="api-panel" data-od-id="api-panel">
+    <div class="api-panel-header">
+      <span class="api-panel-title">API 约定</span>
+      <button class="api-panel-toggle" id="toggleApiSpec">
+        <i class="fas fa-chevron-up"></i>
+      </button>
+    </div>
+    <div class="api-panel-content" id="apiSpecContent">
+      <div class="api-item method-post">
+        <div><span class="api-method">POST</span> <span class="api-path">/api/lesson/generate</span></div>
+        <div class="api-desc">请求：{ syllabusText, courseBasic, ragOptions } → 返回：{教案结构, designRationale, caseRefs, auditCycles}</div>
+      </div>
+      <div class="api-item method-post">
+        <div><span class="api-method">POST</span> <span class="api-path">/api/diagnose/six-dim</span></div>
+        <div class="api-desc">请求：{ docContent } → 返回：{ dimensions: [{name, level, evidence, caseCitation}]}</div>
+      </div>
+      <div class="api-item method-post">
+        <div><span class="api-method">POST</span> <span class="api-path">/api/chat/socratic</span></div>
+        <div class="api-desc">请求：{ message, context } → 返回：{ reply, probingQuestion, references}</div>
+      </div>
+      <div class="api-item method-post">
+        <div><span class="api-method">POST</span> <span class="api-path">/api/manual-review/request</span></div>
+        <div class="api-desc">请求：{ diagnosisId, disputePoints } → 返回：{ ticketId }</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '';
+    let syllabusText = '';
+    let diagnoseDocText = '';
+    let latestLessonHtml = '';
+    let latestDiagnosisId = '';
+
+    async function apiJson(path, payload) {
+      const response = await fetch(`${API_BASE}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {})
+      });
+      if (!response.ok) throw new Error(await response.text());
+      return response.json();
+    }
+
+    async function parseFile(file) {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await fetch(`${API_BASE}/api/upload/parse`, { method: 'POST', body: formData });
+      if (!response.ok) throw new Error(await response.text());
+      return response.json();
+    }
+
+    const pages = ['generate', 'diagnose', 'dialogue', 'settings'];
+
+    function showPage(pageId) {
+      const targetPage = pages.includes(pageId) ? pageId : 'generate';
+      pages.forEach(p => {
+        const pageEl = document.getElementById('page-' + p);
+        const navEl = document.querySelector('.nav-item[data-page="' + p + '"]');
+        if (pageEl) pageEl.classList.toggle('active', p === targetPage);
+        if (navEl) navEl.classList.toggle('active', p === targetPage);
+      });
+      localStorage.setItem('activePage', targetPage);
+    }
+
+    document.querySelectorAll('.nav-item').forEach(link => {
+      link.addEventListener('click', () => {
+        const page = link.getAttribute('data-page');
+        if (page) showPage(page);
+      });
+    });
+
+    showPage(localStorage.getItem('activePage') || 'generate');
+
+    const mobileToggle = document.getElementById('mobileToggle');
+    const sidebar = document.getElementById('sidebar');
+    mobileToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('mobile-open');
+    });
+
+    const generateBtn = document.getElementById('generateLessonBtn');
+    const generateLessonText = document.getElementById('generateLessonText');
+    const generationProcessDiv = document.getElementById('generationProcess');
+    const lessonResultDiv = document.getElementById('lessonResult');
+    const auditLogDiv = document.getElementById('auditLog');
+    const auditCycleBadge = document.getElementById('auditCycleBadge');
+
+    function setGenerateLoading(loading) {
+      generateBtn.disabled = loading;
+      generateLessonText.textContent = loading ? '生成中…' : '生成教案';
+    }
+
+    function appendAuditEntry(text, color) {
+      const entry = document.createElement('div');
+      entry.className = 'audit-log-entry';
+      if (color) entry.style.color = color;
+      entry.textContent = text;
+      auditLogDiv.appendChild(entry);
+    }
+
+    function renderAuditCycles(cycles) {
+      auditLogDiv.innerHTML = '';
+      cycles.forEach(cycle => {
+        auditCycleBadge.textContent = '第 ' + cycle.cycle + ' 轮';
+        appendAuditEntry('第' + cycle.cycle + '轮审核：' + cycle.suggestion);
+        appendAuditEntry('通过：' + (cycle.passed.join('、') || '无') + '；待改进：' + (cycle.failed.join('、') || '无'), cycle.overall_pass ? 'var(--accent)' : 'oklch(58% 0.16 62)');
+      });
+    }
+
+    function normalizeLessonHtml(html) {
+      return html
+        .replaceAll('border-l-4 border-indigo-400 pl-4', 'result-section')
+        .replaceAll('text-xs text-gray-400', 'result-citation')
+        .replaceAll('badge-dim text-xs', 'pill');
+    }
+
+    generateBtn.addEventListener('click', async () => {
+      const courseName = document.getElementById('courseName').value || '创新思维训练';
+      const hours = document.getElementById('courseHours').value || '32';
+      const desc = document.getElementById('courseDesc').value || '培养学生批判性思维与问题解决能力';
+      setGenerateLoading(true);
+      generationProcessDiv.style.display = 'block';
+      lessonResultDiv.style.display = 'none';
+      auditLogDiv.innerHTML = '<div class="audit-log-entry">正在调用 /api/lesson/generate…</div>';
+      try {
+        const result = await apiJson('/api/lesson/generate', { courseName, hours, desc, syllabusText });
+        renderAuditCycles(result.auditCycles || []);
+        latestLessonHtml = result.lesson.html;
+        document.getElementById('lessonContent').innerHTML = normalizeLessonHtml(latestLessonHtml);
+        renderKbAppendix(result.lesson.caseRefs || []);
+        // 重建 id -> CaseRef 查找表，供 cite-mark 弹窗查找
+        caseRefsById = new Map((result.lesson.caseRefs || []).map(r => [r.id, r]));
+        lessonResultDiv.style.display = 'block';
+      } catch (error) {
+        auditLogDiv.innerHTML = '<div class="audit-log-entry" style="color: crimson;">生成失败：' + error.message + '</div>';
+      } finally {
+        setGenerateLoading(false);
+      }
+    });
+
+    // 知识库引用清单卡片渲染（按 category 分组）
+    function renderKbAppendix(caseRefs) {
+      const card = document.getElementById('kbAppendixCard');
+      const list = document.getElementById('kbAppendixList');
+      const countBadge = document.getElementById('kbAppendixCount');
+      if (!caseRefs || caseRefs.length === 0) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      countBadge.textContent = caseRefs.length + ' 条';
+
+      // 按 category 分组（保持固定顺序：6 维 + 跨学科）
+      const order = ['教学目标', '教学内容', '教学模型', '教学方法', '教学组织', '教学评价', '跨学科迁移'];
+      const groups = {};
+      for (const cr of caseRefs) {
+        const cat = cr.category || '其他';
+        // 跨学科矩阵在 schema 里是 "cross_subject"，前端显示为 "跨学科迁移"
+        const groupKey = cat === 'cross_subject' ? '跨学科迁移' : cat;
+        (groups[groupKey] = groups[groupKey] || []).push(cr);
+      }
+
+      let html = '';
+      for (const gk of order) {
+        const items = groups[gk];
+        if (!items || items.length === 0) continue;
+        const heading = gk === '跨学科迁移' ? '🌐 跨学科迁移' : gk;
+        html += `<h4 style="font-size: 0.95em; color: #2c5282; margin: 14px 0 8px 0; font-weight: 600;">${heading} <span style="color:#a0aec0; font-weight:400; font-size:0.85em;">(${items.length})</span></h4>`;
+        html += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px;">';
+        for (const r of items) {
+          const tags = [];
+          if (r.level) tags.push(`<span style="background:#48bb78; color:white; padding:1px 6px; border-radius:3px; font-size:0.7em;">${r.level}</span>`);
+          if (r.doc_type) tags.push(`<span style="background:#4299e1; color:white; padding:1px 6px; border-radius:3px; font-size:0.7em;">${r.doc_type}</span>`);
+          if (r.award) tags.push(`<span style="background:#ed8936; color:white; padding:1px 6px; border-radius:3px; font-size:0.7em;">${r.award}</span>`);
+          if (r.score) tags.push(`<span style="background:#a0aec0; color:white; padding:1px 6px; border-radius:3px; font-size:0.7em;">RRF ${r.score.toFixed(3)}</span>`);
+          const contentShort = (r.content || '').slice(0, 140) + ((r.content || '').length > 140 ? '…' : '');
+          html += `
+            <div style="background:white; border:1px solid #e2e8f0; border-left:3px solid #4299e1; border-radius:6px; padding:8px 12px; font-size:0.85em;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+                <code style="background:#edf2f7; padding:1px 5px; border-radius:3px; color:#2d3748; font-size:0.85em;">${r.id || r.name || '?'}</code>
+                ${tags.join('')}
+              </div>
+              <div style="color:#4a5568; line-height:1.4;">${contentShort}</div>
+            </div>
+          `;
+        }
+        html += '</div>';
+      }
+      list.innerHTML = html;
+    }
+
+    document.getElementById('uploadSyllabusBtn').addEventListener('click', () =>
+      document.getElementById('syllabusFile').click());
+    document.getElementById('syllabusFile').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      document.getElementById('genFileName').textContent = file?.name || '未选择';
+      if (!file) return;
+      try {
+        const parsed = await parseFile(file);
+        syllabusText = parsed.content || '';
+        document.getElementById('genFileName').textContent = file.name + '（已解析）';
+      } catch (error) {
+        document.getElementById('genFileName').textContent = file.name + '（解析失败）';
+      }
+    });
+
+    const diagnoseBtn = document.getElementById('runDiagnoseBtn');
+    const diagnoseResultDiv = document.getElementById('diagnoseResult');
+    const manualPanel = document.getElementById('manualReviewPanel');
+
+    function renderDiagnoseReport(dimensions) {
+      let html = '<h3 style="font-family: var(--font-display); margin-bottom: 20px;">六维评价报告</h3>';
+      dimensions.forEach(d => {
+        html += `
+          <div class="diagnosis-card">
+            <div class="diagnosis-header">
+              <span class="diagnosis-name">${d.name}</span>
+              <span class="diagnosis-level">${d.level}</span>
+            </div>
+            <p class="diagnosis-reason">${d.reason}</p>
+            <div class="result-citation" style="margin-top: 8px;"><i class="fas fa-bookmark"></i> ${d.case || d.caseRef || ''}</div>
+          </div>
+        `;
+      });
+      html += `
+        <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-secondary" id="requestManualBtnInside">
+            <i class="fas fa-user-graduate"></i>
+            请求人工复核
+          </button>
+          <button class="btn btn-ghost">
+            <i class="fas fa-download"></i>
+            导出诊断报告
+          </button>
+        </div>
+      `;
+      diagnoseResultDiv.innerHTML = html;
+      document.getElementById('requestManualBtnInside')?.addEventListener('click', requestManualReview);
+    }
+
+    diagnoseBtn.addEventListener('click', async () => {
+      if (!diagnoseDocText) {
+        alert('请先上传教案文件');
+        return;
+      }
+
+      diagnoseResultDiv.style.display = 'block';
+      diagnoseResultDiv.innerHTML = `
+        <div style="display: grid; place-items: center; padding: 24px;">
+          <i class="fas fa-spinner fa-spin" style="font-size: 24px; color: var(--accent);"></i>
+          <span style="margin-top: 12px; color: var(--muted);">调用 /api/diagnose/six-dim 中…</span>
+        </div>
+      `;
+
+      try {
+        latestDiagnosisId = 'DIA-' + Date.now();
+        const result = await apiJson('/api/diagnose/six-dim', { docContent: diagnoseDocText, diagnosisId: latestDiagnosisId });
+        renderDiagnoseReport(result.dimensions || []);
+        manualPanel.style.display = 'block';
+      } catch (error) {
+        diagnoseResultDiv.innerHTML = '<div style="color: crimson;">诊断失败：' + error.message + '</div>';
+      }
+    });
+
+    document.getElementById('uploadDiagnoseBtn').addEventListener('click', () =>
+      document.getElementById('diagnoseFile').click());
+    document.getElementById('diagnoseFile').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      document.getElementById('diagFileName').textContent = file?.name || '无';
+      if (!file) return;
+      try {
+        const parsed = await parseFile(file);
+        diagnoseDocText = parsed.content || '';
+        document.getElementById('diagFileName').textContent = file.name + '（已解析）';
+      } catch (error) {
+        document.getElementById('diagFileName').textContent = file.name + '（解析失败）';
+      }
+    });
+
+    async function requestManualReview() {
+      const raw = prompt('请输入需要人工复核的争议点', '教学评价量规粒度可细化');
+      if (!raw) return;
+      try {
+        const result = await apiJson('/api/manual-review/request', {
+          diagnosisId: latestDiagnosisId || 'DIA-' + Date.now(),
+          disputePoints: raw.split(/[，,;；]/).map(s => s.trim()).filter(Boolean)
+        });
+        alert(result.message + '\n工单号：' + result.ticketId);
+      } catch (error) {
+        alert('人工复核提交失败：' + error.message);
+      }
+    }
+
+    document.getElementById('requestManualBtn')?.addEventListener('click', requestManualReview);
+
+    const chatContainer = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendChatBtn');
+    const chatHistory = [
+      { role: 'assistant', content: '您好，我是您的课程设计教练。我不会直接给答案，但会不断追问帮您厘清创新逻辑。您的课程最想突破的教学痛点是什么？' }
+    ];
+
+    function renderChat() {
+      chatContainer.innerHTML = '';
+      chatHistory.forEach(msg => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'chat-message ' + msg.role;
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble';
+        bubble.textContent = msg.content;
+        wrapper.appendChild(bubble);
+        chatContainer.appendChild(wrapper);
+      });
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    sendBtn.addEventListener('click', async () => {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      chatHistory.push({ role: 'user', content: text });
+      renderChat();
+      chatInput.value = '';
+      try {
+        const result = await apiJson('/api/chat/socratic', { message: text, context: chatHistory });
+        chatHistory.push({ role: 'assistant', content: result.reply });
+      } catch (error) {
+        chatHistory.push({ role: 'assistant', content: '调用对话接口失败：' + error.message });
+      }
+      renderChat();
+    });
+
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendBtn.click();
+    });
+
+    renderChat();
+
+    const ranges = [
+      { id: 'weightHistory', val: 'valHistory' },
+      { id: 'weightPhysics', val: 'valPhysics' },
+      { id: 'weightChem', val: 'valChem' },
+      { id: 'weightCS', val: 'valCS' }
+    ];
+    ranges.forEach(r => {
+      const slider = document.getElementById(r.id);
+      const valSpan = document.getElementById(r.val);
+      slider.addEventListener('input', () => {
+        valSpan.textContent = parseFloat(slider.value).toFixed(2);
+      });
+    });
+
+    document.getElementById('saveSettingsMock').addEventListener('click', () =>
+      alert('配置已在前端更新；后端当前使用内置权重，下一步可接入配置持久化接口。'));
+
+    document.getElementById('toggleApiSpec').addEventListener('click', () => {
+      const content = document.getElementById('apiSpecContent');
+      const icon = document.querySelector('#toggleApiSpec i');
+      if (content.classList.contains('collapsed')) {
+        content.classList.remove('collapsed');
+        icon.className = 'fas fa-chevron-up';
+      } else {
+        content.classList.add('collapsed');
+        icon.className = 'fas fa-chevron-down';
+      }
+    });
+
+    document.getElementById('exportLessonMock')?.addEventListener('click', async () => {
+      if (!latestLessonHtml) {
+        alert('请先生成教案');
+        return;
+      }
+      const response = await fetch('/api/export/lesson', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ html: latestLessonHtml })
+      });
+      if (!response.ok) {
+        alert('导出失败');
+        return;
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = response.headers.get('Content-Disposition')?.match(/filename="?([^";]+)"?/)?.[1] || '教案导出.docx';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // ── 知识库引用详情弹窗（点击正文中 cite-mark 上标触发）──
+    let caseRefsById = new Map();
+
+    const citeDialog         = document.getElementById('citeDialog');
+    const citeDialogId       = document.getElementById('citeDialogId');
+    const citeDialogCategory = document.getElementById('citeDialogCategory');
+    const citeDialogMeta     = document.getElementById('citeDialogMeta');
+    const citeDialogContent  = document.getElementById('citeDialogContent');
+    const citeDialogScore    = document.getElementById('citeDialogScore');
+    const citeDialogClose    = document.getElementById('citeDialogClose');
+
+    function openCiteDialog(caseId) {
+      const ref = caseRefsById.get(caseId);
+      if (!ref) return;
+      const isCross = ref.category === 'cross_subject';
+      citeDialogCategory.textContent = isCross ? '跨学科迁移' : (ref.category || '知识库条目');
+      citeDialogId.textContent = ref.id || ref.name || caseId;
+      const pills = [];
+      if (ref.level)    pills.push(pillHtml('level', ref.level));
+      if (ref.doc_type) pills.push(pillHtml('doc_type', ref.doc_type));
+      if (ref.school)   pills.push(pillHtml('school', ref.school));
+      if (isCross) {
+        if (ref.pair)   pills.push(pillHtml('pair', ref.pair));
+        if (ref.weight) pills.push(pillHtml('weight', '权重 ' + ref.weight));
+      } else if (ref.caseId) {
+        pills.push(pillHtml('case_id', ref.caseId));
+      }
+      if (ref.score) pills.push(pillHtml('score', 'RRF ' + Number(ref.score).toFixed(3)));
+      citeDialogMeta.innerHTML = pills.join('');
+      citeDialogContent.textContent = ref.contentFull || ref.content || '(无完整内容)';
+      citeDialogScore.textContent = ref.award ? '来源标注：' + ref.award : '';
+      if (typeof citeDialog.showModal === 'function') citeDialog.showModal();
+      else citeDialog.setAttribute('open', '');
+    }
+    function closeCiteDialog() {
+      if (typeof citeDialog.close === 'function') citeDialog.close();
+      else citeDialog.removeAttribute('open');
+    }
+    function pillHtml(kind, text) {
+      return '<span class="tag" data-pill="' + kind + '">' + text + '</span>';
+    }
+
+    // 委托点击：监听 #lessonContent 容器，survives innerHTML re-render
+    document.getElementById('lessonContent').addEventListener('click', (e) => {
+      const target = e.target.closest('a.cite-mark');
+      if (!target) return;
+      e.preventDefault();
+      openCiteDialog(target.getAttribute('data-cite-id'));
+    });
+    citeDialogClose.addEventListener('click', closeCiteDialog);
+    citeDialog.addEventListener('click', (e) => {
+      // 点击 dialog padding 区域也关（注意：e.target === dialog 而不是 inner 内容）
+      if (e.target === citeDialog) closeCiteDialog();
+    });
+    // ESC 由 <dialog> 原生支持
+  </script>
+
+  <!-- 知识库引用详情弹窗（点击正文中上标 cite-mark 触发） -->
+  <dialog id="citeDialog" class="cite-dialog" aria-labelledby="citeDialogTitle">
+    <header class="cite-dialog-header">
+      <div class="cite-dialog-id-block">
+        <span class="eyebrow" id="citeDialogCategory">维度</span>
+        <code class="cite-dialog-id" id="citeDialogId">org-011</code>
+      </div>
+      <button type="button" class="btn-ghost cite-dialog-close" id="citeDialogClose" aria-label="关闭">
+        <i class="fas fa-times"></i>
+      </button>
+    </header>
+    <div class="cite-dialog-meta" id="citeDialogMeta"></div>
+    <div class="cite-dialog-content" id="citeDialogContent"></div>
+    <footer class="cite-dialog-footer">
+      <span class="meta" id="citeDialogScore"></span>
+    </footer>
+  </dialog>
+</body>
+</html>

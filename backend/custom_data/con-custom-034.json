@@ -1,0 +1,13 @@
+{
+  "id": "con-custom-034",
+  "content": "反例：某高校《分子生物学》课程在“基因表达调控”章节中，全程围绕原核生物lac操纵子、trp操纵子展开，对真核基因的增强子、绝缘子、X染色体失活只做提纲式罗列，未引入2024年CRISPR-Cas13d在RNA水平沉默基因的最新进展，也未联系我国“十四五”生物经济规划中合成生物学重点专项。课堂讨论题仅设“简述操纵子模型”，学生无需对比原核与真核调控机制的层级差异，更不必评估“基因驱动”技术在控制登革热媒介伊蚊(Aedes aegypti)时可能引发的生态伦理风险。整章内容停留在上世纪教材话语体系，与《Molecular Biology of the Cell》(6th ed.)第7章“Transcriptional Regulation in Eukaryotes”所倡导的“机制-演化-应用”三视角严重脱节，毕业生面对生命科学产业实际问题时难以迁移，属C级教学内容组织。",
+  "metadata": {
+    "dim": "教学内容",
+    "doc_type": "counter_example",
+    "level": "C",
+    "subject": "生物",
+    "model": "",
+    "bloom": "",
+    "source": "诊断反例库"
+  }
+}

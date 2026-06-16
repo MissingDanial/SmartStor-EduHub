@@ -1,0 +1,13 @@
+{
+  "id": "met-custom-023",
+  "content": "A+ 级教学方法评估标准：教师讲授《计算机网络（自顶向下方法 第 7 版）》第 4 章\"网络层：数据平面\"时，采用\"协议逆向工程—开源内核裁剪—SDN 控制器部署—国家级攻防演练复盘\"四阶项目化教学。学生须在 Linux 容器内用 Mininet 复现 Open vSwitch 流表下发，独立设计基于 Ryu 控制器的 ECMP 负载均衡方案，并复盘 2023 年国家级护网行动中某 BGP 路由劫持事件。课堂产出 GitHub Pull Request 与 RFC 中文摘要各一份，95% 以上学生能创作完整的 SDN 北向接口 RESTful API。该方法将科学精神与网络安全主权意识深度融合，获 2024 年教创赛特等奖。",
+  "metadata": {
+    "dim": "教学方法",
+    "doc_type": "rubric",
+    "level": "A+",
+    "subject": "计算机",
+    "model": "",
+    "bloom": "",
+    "source": "2024 教创赛案例"
+  }
+}

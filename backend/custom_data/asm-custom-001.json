@@ -1,0 +1,12 @@
+{
+  "id": "asm-custom-001",
+  "content": "案例：上交大《机器学习》'梯度下降'章节形成性评价：① 每 15 分钟 Kahoot 测验 3 题（自动化评分）；② 课后 5 道 Jupyter Notebook 编程题（自评 + AI 评分 + 教师抽样批改 20%）；③ 章节末小组项目 2 周（互评 + 教师评，3 档 rubric：实现 60% + 创新 20% + 报告 20%）。每 2 周反馈一次学习分析报告。",
+  "metadata": {
+    "dim": "教学评价",
+    "doc_type": "case",
+    "level": "A",
+    "subject": "计算机",
+    "model": "BOPPPS",
+    "source": "2024 教创赛案例"
+  }
+}

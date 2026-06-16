@@ -1,0 +1,12 @@
+{
+  "id": "mod-custom-001",
+  "content": "案例：浙大《Python 程序设计》对分课堂变式'PAD-Python'：① Presentation（25min）教师讲核心概念；② Absorption（25min）学生独立做编程练习；③ Discussion（40min）小组讨论 + 上台展示错误案例。考核：平时 30% + 项目 50% + 期末 20%。",
+  "metadata": {
+    "dim": "教学模型",
+    "doc_type": "case",
+    "level": "A",
+    "subject": "计算机",
+    "model": "对分课堂",
+    "source": "2024 教创赛案例"
+  }
+}

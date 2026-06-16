@@ -1,0 +1,13 @@
+{
+  "id": "mod-custom-067",
+  "content": "案例：华中农业大学《动物生理学》MOOC 采用 5E 教学模型（Engage、Explore、Explain、Elaborate、Evaluate），围绕“家禽热应激反应”单元组织教学。Engage 阶段播放 2022 年南方高温导致蛋鸡产蛋率下降 18% 的新闻；Explore 阶段学生利用虚拟仿真平台自主调节环境温度并记录数据；Explain 阶段通过微课讲解下丘脑-垂体-肾上腺轴机制；Elaborate 阶段要求学生执行分组实验，比较添加维生素 C 与电解质对产蛋恢复率的差异；Evaluate 阶段以实验报告与口试双轨评估。模型对动物医学专业毕业要求指标点 1.4（生命现象分析能力）达成度为 0.82，但在 Elaborate 环节对乡村振兴与粮食安全等思政元素的融合仍显生硬，未形成系统的科学精神价值塑造闭环。",
+  "metadata": {
+    "dim": "教学模型",
+    "doc_type": "case",
+    "level": "B",
+    "subject": "生物",
+    "model": "",
+    "bloom": "",
+    "source": "中国大学MOOC"
+  }
+}
