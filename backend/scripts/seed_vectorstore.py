@@ -62,7 +62,7 @@ def seed_collection(
 
     docs = [
         Document(id=it["id"], content=it["content"], embedding=vec, metadata=it.get("metadata", {}))
-        for it, vec in zip(items, vectors, strict=True)
+        for it, vec in zip(items, vectors)
     ]
     added = vs.upsert(collection, docs)
 

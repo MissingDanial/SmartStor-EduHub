@@ -26,6 +26,14 @@ DEFAULT_CACHE_DIR = "./_model_cache"
 DEFAULT_HF_ENDPOINT = "https://hf-mirror.com"  # 国内直连镜像
 
 
+def _has_local_snapshot(cache_dir: str, model_name: str) -> bool:
+    cache_key = f"models--{model_name.replace('/', '--')}"
+    snapshots = Path(cache_dir) / cache_key / "snapshots"
+    if not snapshots.exists():
+        return False
+    return any((snapshot / "modules.json").exists() for snapshot in snapshots.iterdir() if snapshot.is_dir())
+
+
 class BGESmallZhEmbedder:
     """BAAI/bge-small-zh-v1.5 中文嵌入器。"""
 
@@ -49,12 +57,17 @@ class BGESmallZhEmbedder:
 
         # 确保缓存目录存在
         Path(cache_dir).mkdir(parents=True, exist_ok=True)
+        local_files_only = _has_local_snapshot(cache_dir, model_name)
+        if local_files_only:
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
+            os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
         log.info("embedder.loading", model=model_name, device=device or "auto", cache=cache_dir)
         self._model = SentenceTransformer(
             model_name,
             device=device,
             cache_folder=cache_dir,
+            local_files_only=local_files_only,
         )
         # bge 模型 query 端要加 instruction prefix
         self._query_prefix = "为这个句子生成表示以用于检索相关文章："

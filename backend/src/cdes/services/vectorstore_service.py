@@ -95,7 +95,7 @@ def get_stats() -> VectorStoreStats:
         log.warning("vs.stats.connect_failed", error=str(exc))
         vs = None
         doc_counts = {c: 0 for c in COLLECTIONS}
-        status = "degraded"
+        status = f"degraded:{type(vs).__name__ if vs is not None else 'no_vs'}:{type(exc).__name__}:{exc}"
 
     # 3) custom 文件
     custom_files = _list_custom_files()
@@ -228,7 +228,7 @@ def run_reindex(req: ReindexRequest) -> ReindexResponse:
                         embedding=vec,
                         metadata=it.get("metadata", {}),
                     )
-                    for it, vec in zip(to_write, vectors, strict=True)
+                    for it, vec in zip(to_write, vectors)
                 ]
                 vs.upsert(coll, docs)
 

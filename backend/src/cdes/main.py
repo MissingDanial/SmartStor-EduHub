@@ -19,6 +19,7 @@ from cdes.core.errors import install_error_handlers
 from cdes.core.lifespan import lifespan
 from cdes.core.logging import configure_logging, get_logger
 from cdes.core.middleware import install_middlewares
+from cdes.modules import agent_router
 from cdes.observability.metrics import metrics_response
 from cdes.routers import chat as chat_router
 from cdes.routers import compat as compat_router
@@ -74,6 +75,7 @@ def create_app() -> FastAPI:
     app.include_router(export_router.router)
     app.include_router(vectorstore_router.router)
     app.include_router(system_router.router)
+    app.include_router(agent_router.router)
 
     # 4) /api/v1/* 别名（保留旧路径同时给前端留版本化空间）
     compat_router.register_v1_aliases(app)

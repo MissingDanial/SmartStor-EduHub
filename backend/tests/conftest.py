@@ -52,6 +52,7 @@ def engine():
     )
     # 导入所有 model 以注册 metadata
     from cdes.models import (  # noqa: F401
+        agent_job,
         chat_message,
         diagnosis,
         lesson,

@@ -2,7 +2,7 @@
 name = "cdes-agent-backend"
 version = "1.0.0"
 description = "CDES-Agent backend — 课程设计专家系统 (FastAPI + SQLAlchemy 2.0 + LangGraph)"
-requires-python = ">=3.11"
+requires-python = ">=3.9"
 authors = [
     { name = "CDES-Agent Team" }
 ]
@@ -28,7 +28,7 @@ dependencies = [
     "openai==1.54.4",
     # 向量数据库
     "chromadb==1.5.9",
-    "sentence-transformers==5.5.1",
+    "sentence-transformers==5.1.2",
 ]
 
 # ── 开发依赖 ─────────────────────────────────────────────

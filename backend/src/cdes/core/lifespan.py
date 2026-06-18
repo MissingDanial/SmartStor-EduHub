@@ -31,6 +31,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     # 1) 建表（首次启动用 create_all，二期上 Alembic 迁移）
     # 重要：导入所有模型以注册到 Base.metadata
     from cdes.models import (  # noqa: F401
+        agent_job,
         chat_message,
         diagnosis,
         lesson,

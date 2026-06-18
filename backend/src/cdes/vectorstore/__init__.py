@@ -18,6 +18,7 @@ from cdes.core.logging import get_logger
 from .base import Document, Embedder, SearchResult, VectorStore
 from .chroma_store import ChromaStore
 from .embedder import get_default_embedder
+from .sqlite_store import SQLiteVectorStore
 
 if TYPE_CHECKING:
     pass
@@ -27,11 +28,12 @@ log = get_logger("vectorstore.factory")
 
 @lru_cache(maxsize=1)
 def get_vector_store() -> VectorStore:
-    """默认向量数据库单例（Chroma）。"""
+    """默认向量数据库单例。"""
     settings = get_settings()
     persist_dir = getattr(settings, "vectorstore_persist_dir", "./chroma_data")
-    # 关键：注入 embedder，保证 query 阶段用同一个模型嵌入
-    return ChromaStore(persist_dir=persist_dir, embedder=get_embedder())
+    # Keep ChromaStore available as an optional implementation, but default to
+    # SQLite to avoid native Chroma crashes on this Windows/Python runtime.
+    return SQLiteVectorStore(persist_dir=persist_dir, embedder=get_embedder())
 
 
 @lru_cache(maxsize=1)
@@ -52,6 +54,7 @@ __all__ = [
     "VectorStore",
     "Embedder",
     "ChromaStore",
+    "SQLiteVectorStore",
     "get_vector_store",
     "get_embedder",
     "reset_vectorstore_caches",

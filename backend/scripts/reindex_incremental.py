@@ -199,7 +199,7 @@ def reindex_collection(
                 embedding=vec,
                 metadata=it.get("metadata", {}),
             )
-            for it, vec in zip(to_write, vectors, strict=True)
+            for it, vec in zip(to_write, vectors)
         ]
         vs.upsert(collection, docs)
         log.info(
